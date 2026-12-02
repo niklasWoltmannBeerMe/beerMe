@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>BeerMe Invitation</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      padding: 48px 24px;
+      background: light-dark(#f9f5ec, #17120e);
+      color: light-dark(#201814, #f8f1e7);
+      font: 16px system-ui, sans-serif;
+    }
+    main { max-width: 420px; margin: auto; }
+    h1 { font-size: 30px; margin: 0 0 12px; }
+    p { line-height: 1.55; }
+    a { color: light-dark(#8a4c22, #efb583); }
+    .primary {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: light-dark(#8a4c22, #a55f2e);
+      color: #fff;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="heading">Join me on BeerMe</h1>
+    <p id="description">Open the invitation in BeerMe to find your friend.</p>
+    <p><a id="open" class="primary" hidden>Open BeerMe</a></p>
+    <p id="code" hidden><span id="code-label">Friend code:</span> <code id="code-value"></code></p>
+    <p><a id="download" href="https://apps.apple.com/app/id6806374222">Get BeerMe on the App Store</a></p>
+    <p id="after-install">After installing BeerMe, open the original invitation again.</p>
+  </main>
+  <script>
+    const messages = {
+      en: ["Join me on BeerMe", "Open the invitation in BeerMe to find your friend.", "Open BeerMe", "Get BeerMe on the App Store", "After installing BeerMe, open the original invitation again.", "This invitation is incomplete. Ask your friend to share it again."],
+      de: ["Mach mit bei BeerMe", "Öffne die Einladung in BeerMe, um deinen Freund zu finden.", "BeerMe öffnen", "BeerMe im App Store laden", "Öffne nach der Installation die ursprüngliche Einladung erneut.", "Diese Einladung ist unvollständig. Bitte deinen Freund, sie erneut zu teilen."],
+      fr: ["Rejoins-moi sur BeerMe", "Ouvre l’invitation dans BeerMe pour retrouver ton ami.", "Ouvrir BeerMe", "Télécharger BeerMe sur l’App Store", "Après l’installation, ouvre à nouveau l’invitation d’origine.", "Cette invitation est incomplète. Demande à ton ami de la renvoyer."],
+      es: ["Únete a mí en BeerMe", "Abre la invitación en BeerMe para encontrar a tu amigo.", "Abrir BeerMe", "Descargar BeerMe en el App Store", "Después de instalar BeerMe, abre de nuevo la invitación original.", "Esta invitación está incompleta. Pide a tu amigo que vuelva a compartirla."],
+      it: ["Raggiungimi su BeerMe", "Apri l’invito in BeerMe per trovare il tuo amico.", "Apri BeerMe", "Scarica BeerMe dall’App Store", "Dopo l’installazione, apri di nuovo l’invito originale.", "Questo invito è incompleto. Chiedi al tuo amico di condividerlo di nuovo."]
+    };
+    const systemLanguage = navigator.language.split("-")[0].toLowerCase();
+    const language = Object.hasOwn(messages, systemLanguage) ? systemLanguage : "en";
+    const [heading, description, open, download, afterInstall, invalid] = messages[language];
+    document.documentElement.lang = language;
+    document.title = heading;
+    document.getElementById("heading").textContent = heading;
+    document.getElementById("description").textContent = description;
+    document.getElementById("download").textContent = download;
+    document.getElementById("after-install").textContent = afterInstall;
+
+    const code = location.hash.slice(1);
+    if (/^[A-HJ-NP-Z2-9]{10}$/i.test(code)) {
+      const link = document.getElementById("open");
+      const friendCode = code.toUpperCase();
+      link.href = "beerme://friends/invite#" + friendCode;
+      link.textContent = open;
+      link.hidden = false;
+      const codeLabels = { en: "Friend code:", de: "Freundescode:", fr: "Code ami :", es: "Código de amigo:", it: "Codice amico:" };
+      document.getElementById("code-label").textContent = codeLabels[language];
+      document.getElementById("code-value").textContent = friendCode;
+      document.getElementById("code").hidden = false;
+    } else {
+      document.getElementById("description").textContent = invalid;
+      document.getElementById("after-install").hidden = true;
+    }
+  </script>
+</body>
+</html>
